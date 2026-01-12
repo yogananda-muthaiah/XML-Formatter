@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XML Formatter & Validator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .content {
+            padding: 20px;
+        }
+        .input-section, .output-section {
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .buttons {
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 0 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .output-textarea {
+            background-color: #f8f9fa;
+            border-color: #28a745;
+        }
+        .error {
+            background-color: #fff5f5;
+            border-color: #e53e3e;
+            color: #e53e3e;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .xml-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .xml-info h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .info-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .info-value {
+            color: #212529;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 XML Formatter & Validator</h1>
+            <p>Format, validate, and analyze your XML documents</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="section-title">📝 Input XML:</div>
+                <textarea id="inputXml" placeholder="Paste your XML content here..."></textarea>
+            </div>
+            
+            <div class="buttons">
+                <button onclick="formatXml()">✨ Format XML</button>
+                <button onclick="validateXml()">✅ Validate Only</button>
+                <button onclick="clearAll()">🗑️ Clear All</button>
+                <button onclick="loadSample()">📋 Load Sample</button>
+            </div>
+            
+            <div id="status"></div>
+            <div id="xmlInfo"></div>
+            
+            <div class="output-section">
+                <div class="section-title">📄 Formatted XML:</div>
+                <textarea id="outputXml" readonly placeholder="Formatted XML will appear here..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load the provided XML sample
+        function loadSample() {
+            const sampleXml = `<HRMD_A09>
+	<IDOC BEGIN="1">
+		<EDI_DC40 SEGMENT="1">
+			<TABNAM>EDI_DC40</TABNAM>
+			<MANDT>010</MANDT>
+			<DOCNUM>0000000001746176</DOCNUM>
+			<DOCREL>757</DOCREL>
+			<STATUS>30</STATUS>
+			<DIRECT>1</DIRECT>
+			<OUTMOD>4</OUTMOD>
+			<IDOCTYP>HRMD_A09</IDOCTYP>
+			<MESTYP>HRMD_A_CFS</MESTYP>
+			<SNDPOR>SAPS4D</SNDPOR>
+			<SNDPRT>LS</SNDPRT>
+			<SNDPRN>S4DCLNT010</SNDPRN>
+			<RCVPOR>MY10008_06</RCVPOR>
+			<RCVPRT>LS</RCVPRT>
+			<RCVPRN>MY1000839</RCVPRN>
+			<CREDAT>20250912</CREDAT>
+			<CRETIM>150238</CRETIM>
+			<SERIAL>20250912150236</SERIAL>
+		</EDI_DC40>
+	</IDOC>
+</HRMD_A09>`;
+            document.getElementById('inputXml').value = sampleXml;
+            showStatus('Sample XML loaded successfully!', 'success');
+        }
+
+        function formatXml() {
+            const input = document.getElementById('inputXml').value.trim();
+            const output = document.getElementById('outputXml');
+            
+            if (!input) {
+                showStatus('Please enter XML content to format.', 'error');
+                return;
+            }
+            
+            try {
+                const formatted = formatXmlString(input);
+                output.value = formatted;
+                output.className = 'output-textarea';
+                showStatus('✅ XML formatted successfully!', 'success');
+                analyzeXml(input);
+            } catch (error) {
+                output.value = `Error formatting XML: ${error.message}`;
+                output.className = 'error';
+                showStatus(`❌ XML formatting failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function validateXml() {
+            const input = document.getElementById('inputXml').value.trim();
+            
+            if (!input) {
+                showStatus('Please enter XML content to validate.', 'error');
+                return;
+            }
+            
+            try {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(input, "application/xml");
+                
+                const errorNode = xmlDoc.querySelector("parsererror");
+                if (errorNode) {
+                    throw new Error(errorNode.textContent);
+                }
+                
+                showStatus('✅ XML is valid!', 'success');
+                analyzeXml(input);
+            } catch (error) {
+                showStatus(`❌ XML validation failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function formatXmlString(xml) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xml, "application/xml");
+            
+            const errorNode = xmlDoc.querySelector("parsererror");
+            if (errorNode) {
+                throw new Error("Invalid XML: " + errorNode.textContent);
+            }
+            
+            return formatNode(xmlDoc, '', true);
+        }
+        
+        function formatNode(node, indent = '', isRoot = false) {
+            let result = '';
+            
+            if (node.nodeType === 1) { // Element node
+                const tagName = node.nodeName;
+                const attributes = Array.from(node.attributes)
+                    .map(attr => ` ${attr.name}="${attr.value}"`)
+                    .join('');
+                
+                if (node.children.length === 0 && node.textContent.trim()) {
+                    // Self-closing or simple content
+                    result += `${indent}<${tagName}${attributes}>${node.textContent.trim()}</${tagName}>\n`;
+                } else if (node.children.length === 0) {
+                    // Empty element
+                    result += `${indent}<${tagName}${attributes}></${tagName}>\n`;
+                } else {
+                    // Element with children
+                    result += `${indent}<${tagName}${attributes}>\n`;
+                    for (let child of node.children) {
+                        result += formatNode(child, indent + '\t');
+                    }
+                    result += `${indent}</${tagName}>\n`;
+                }
+            } else if (node.nodeType === 9) { // Document node
+                for (let child of node.children) {
+                    result += formatNode(child, indent);
+                }
+            }
+            
+            return result;
+        }
+        
+        function analyzeXml(xml) {
+            try {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xml, "application/xml");
+                
+                const rootElement = xmlDoc.documentElement;
+                const allElements = xmlDoc.getElementsByTagName('*');
+                
+                const info = {
+                    'Root Element': rootElement.nodeName,
+                    'Total Elements': allElements.length,
+                    'Document Type': getDocumentType(rootElement.nodeName),
+                    'XML Size': `${xml.length} characters`,
+                    'Depth': getMaxDepth(rootElement),
+                    'Has Attributes': hasAttributes(allElements) ? 'Yes' : 'No'
+                };
+                
+                // Extract specific IDOC information if available
+                if (rootElement.nodeName === 'HRMD_A09') {
+                    const ediDc40 = xmlDoc.querySelector('EDI_DC40');
+                    if (ediDc40) {
+                        const docnum = ediDc40.querySelector('DOCNUM')?.textContent;
+                        const idoctyp = ediDc40.querySelector('IDOCTYP')?.textContent;
+                        const mestyp = ediDc40.querySelector('MESTYP')?.textContent;
+                        const credat = ediDc40.querySelector('CREDAT')?.textContent;
+                        
+                        if (docnum) info['Document Number'] = docnum;
+                        if (idoctyp) info['IDOC Type'] = idoctyp;
+                        if (mestyp) info['Message Type'] = mestyp;
+                        if (credat) info['Creation Date'] = formatDate(credat);
+                    }
+                }
+                
+                displayXmlInfo(info);
+            } catch (error) {
+                console.error('Error analyzing XML:', error);
+            }
+        }
+        
+        function getDocumentType(rootName) {
+            const types = {
+                'HRMD_A09': 'SAP HR Master Data IDOC',
+                'ORDERS05': 'SAP Sales Order IDOC',
+                'MATMAS05': 'SAP Material Master IDOC',
+                'DEBMAS07': 'SAP Customer Master IDOC',
+                'CREMAS07': 'SAP Vendor Master IDOC'
+            };
+            return types[rootName] || 'XML Document';
+        }
+        
+        function getMaxDepth(element, depth = 1) {
+            let maxDepth = depth;
+            for (let child of element.children) {
+                const childDepth = getMaxDepth(child, depth + 1);
+                maxDepth = Math.max(maxDepth, childDepth);
+            }
+            return maxDepth;
+        }
+        
+        function hasAttributes(elements) {
+            for (let element of elements) {
+                if (element.attributes.length > 0) return true;
+            }
+            return false;
+        }
+        
+        function formatDate(dateStr) {
+            if (dateStr && dateStr.length === 8) {
+                const year = dateStr.substring(0, 4);
+                const month = dateStr.substring(4, 6);
+                const day = dateStr.substring(6, 8);
+                return `${day}/${month}/${year}`;
+            }
+            return dateStr;
+        }
+        
+        function displayXmlInfo(info) {
+            const infoDiv = document.getElementById('xmlInfo');
+            let html = '<div class="xml-info"><h3>📊 XML Analysis</h3><div class="info-grid">';
+            
+            for (const [label, value] of Object.entries(info)) {
+                html += `
+                    <div class="info-item">
+                        <div class="info-label">${label}</div>
+                        <div class="info-value">${value}</div>
+                    </div>
+                `;
+            }
+            
+            html += '</div></div>';
+            infoDiv.innerHTML = html;
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        function clearAll() {
+            document.getElementById('inputXml').value = '';
+            document.getElementById('outputXml').value = '';
+            document.getElementById('outputXml').className = '';
+            document.getElementById('status').innerHTML = '';
+            document.getElementById('xmlInfo').innerHTML = '';
+        }
+        
+        // Auto-load the sample XML on page load
+        window.onload = function() {
+            loadSample();
+        };
+    </script>
+</body>
+</html>
